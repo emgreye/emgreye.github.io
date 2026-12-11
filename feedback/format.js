@@ -38,8 +38,11 @@ function initiate() {
     if (params.qs == "true") {
         document.getElementById("upperq").checked = true;
     }
-    if (params.accent == "italic") {
-        document.getElementById("accent").value = "italic";
+    if (params.canvas == "true") {
+        document.getElementById("lms").checked = true;
+    }
+    if (params.accent == "bold") {
+        document.getElementById("accent").value = "bold";
     }
     else if (params.accent == "hl") {
         document.getElementById("accent").value = "hl";
@@ -127,6 +130,7 @@ function formatText(preset) {
     let strings = document.getElementById("textarea").value.split("\n");
     let node;
     let node2;
+    let assnode;
     let strong;
     let satis;
     let holder;
@@ -171,6 +175,9 @@ function formatText(preset) {
             const today  = new Date();
             assessor += ", " + today.toLocaleDateString("en-GB", {weekday: "long", year: "numeric", month: "long", day: "numeric"}).replace(",","")
         }
+        for (let lyne = 0; lyne < strings.length; lyne++){
+            strings[lyne] = strings[lyne].trim();
+        }
         let name = strings[0].split(" ")[0].replace("_"," ");
         if (preset == "S"){
             node = document.createElement("p");
@@ -183,11 +190,13 @@ function formatText(preset) {
             holder.appendChild(document.createTextNode(` for additional help or guidance at any time.`));
             node2 = document.createElement("p");
             node2.appendChild(document.createTextNode(`Keep up the great work, and we look forward to supporting you further in your studies.`));
-            node2.appendChild(document.createElement("br"));
-            node2.appendChild(document.createTextNode(assessor));
-            holder.appendChild(node2);
-            node.appendChild(holder);
+            assnode = document.createElement("p");
+            assnode.appendChild(document.createTextNode(assessor));
             document.getElementById("result").appendChild(node);
+            document.getElementById("result").appendChild(holder);
+            document.getElementById("result").appendChild(node2);
+            document.getElementById("result").appendChild(assnode);
+            
         }
         else if (preset == "R"){
             let unit;
@@ -231,9 +240,10 @@ function formatText(preset) {
             else{
                 node.appendChild(document.createTextNode(`Hi, ${name}. Please resubmit this once all ${unit} assessments have been completed and marked satisfactory.`));
             }
-            node.appendChild(document.createElement("br"));
-            node.appendChild(document.createTextNode(assessor));
+            assnode = document.createElement("p");
+            assnode.appendChild(document.createTextNode(assessor));
             document.getElementById("result").appendChild(node);
+            document.getElementById("result").appendChild(assnode);
         }
         else {
             document.getElementById("info").append(document.createTextNode(strings[0]));
@@ -307,10 +317,11 @@ function formatText(preset) {
                         node.appendChild(document.createTextNode("However, some of your responses resemble AI. From now on, please only use AI for proofreading answers you wrote yourself."));
                     }
                     if (!document.getElementById("kal").checked || preset == "K"){
-                        node.appendChild(document.createElement("br"));
-                        node.appendChild(document.createTextNode(assessor));
+                        assnode = document.createElement("p");
+                        assnode.appendChild(document.createTextNode(assessor));
                     }
                     document.getElementById("result").appendChild(node);
+                    document.getElementById("result").appendChild(assnode);
                     break;
 
                 case 1:
@@ -417,7 +428,7 @@ function formatText(preset) {
                         node2.appendChild(document.createTextNode(bottomtext));
                         node2.appendChild(document.createElement("br"));
                     } else {
-                        if (!things){
+                        if (!things && !document.getElementById("lms").checked){
                             if (single){
                                 node2.appendChild(document.createTextNode("Please only change your answer to this question and leave all others blank."));
                             }
@@ -431,10 +442,14 @@ function formatText(preset) {
                         node2.appendChild(document.createTextNode("Some of your responses resemble AI. From now on, please only use AI for proofreading answers you wrote yourself."));
                         node2.appendChild(document.createElement("br"));
                     }
+                    if (node2.hasChildNodes()){
+                        document.getElementById("result").appendChild(node2);  
+                    }
                     if (preset == "K" || !document.getElementById("kal").checked){
-                            node2.appendChild(document.createTextNode(assessor));
+                            assnode = document.createElement("p");
+                            assnode.appendChild(document.createTextNode(assessor));
+                            document.getElementById("result").appendChild(assnode);
                         }
-                    document.getElementById("result").appendChild(node2);   
             }
         }
         copyText("result");
@@ -446,7 +461,12 @@ function copyFeedback(){
         formatText("K");
     }
     else{
-        copyText("middle");
+        if (document.getElementById("middle") !== null){
+            copyText("middle");
+        }
+        else{
+            alert("There is no text to copy.")
+        }
     }
 }
 
@@ -462,7 +482,12 @@ function toggleDocs(){
         document.getElementById("roa").style.display = 'none';
     }
     else {
-        document.getElementById("copy").innerHTML = "➕ Copy Qs";
+        if (!document.getElementById("icons").checked){
+            document.getElementById("copy").innerHTML = "➕";
+        }
+        else{
+            document.getElementById("copy").innerHTML = "➕ Copy Qs";
+        }
         document.getElementById("snq").style.display = 'inline-block';
         document.getElementById("roa").style.display = 'inline-block';
     }
@@ -471,9 +496,11 @@ function toggleDocs(){
 function toggleIcons(){
     if (document.getElementById("icons").checked){
         document.getElementById("format").innerHTML = "✍️ Format";
-        document.getElementById("copy").innerHTML = "➕ Copy Qs";
         if (document.getElementById("kal").checked){
             document.getElementById("copy").innerHTML = "📎 LMS Format";
+        }
+        else{
+            document.getElementById("copy").innerHTML = "➕ Copy Qs";
         }
         document.getElementById("snq").innerHTML = "🔰 SNQ";
         document.getElementById("roa").innerHTML = "🈸 ROA";
@@ -481,9 +508,11 @@ function toggleIcons(){
     }
     else {
         document.getElementById("format").innerHTML = "✍️";
-        document.getElementById("copy").innerHTML = "➕";
         if (document.getElementById("kal").checked){
             document.getElementById("copy").innerHTML = "📎";
+        }
+        else {
+            document.getElementById("copy").innerHTML = "➕";
         }
         document.getElementById("snq").innerHTML = "🔰";
         document.getElementById("roa").innerHTML = "🈸";
@@ -508,11 +537,14 @@ function newTab(){
     if (document.getElementById("upperq").checked){
         url += "qs=true&";
     }
-    if (document.getElementById("accent").value != "bold"){
+    if (document.getElementById("accent").value != "italic"){
         url += `accent=${document.getElementById("accent").value}&`;
     }
     if (document.getElementById("linetype").value != "auto"){
         url += `linetype=${document.getElementById("linetype").value}&`;
+    }
+    if (document.getElementById("lms").checked){
+        url += "canvas=true&";
     }
     if (document.getElementById("pa").checked){
         url += "pa=true&";
@@ -532,6 +564,28 @@ function newTab(){
     
 }
 
+function fade(id) {
+    let element = document.getElementById(id);
+    element.style.display = "block";
+    let op = 1;  // initial opacity
+    element.style.opacity = op;
+    let delay = 10
+    let timer = setInterval(function () {
+        if (delay == 0){
+            if (op <= 0.1){
+                clearInterval(timer);
+                element.style.display = 'none';
+            }
+            element.style.opacity = op;
+            element.style.filter = 'alpha(opacity=' + op * 100 + ")";
+            op -= op * 0.5;
+        }
+        else{
+            delay--;
+        }
+    }, 50);
+}
+
 async function copyText(id) {
     try {
     const div = document.getElementById(id);
@@ -546,6 +600,8 @@ async function copyText(id) {
         'text/plain': new Blob([div.innerText], { type: 'text/plain' }) // fallback
       })
     ]);
+
+    fade("clipboard");
 
   } catch (err) {
     console.error('Failed to copy: ', err);

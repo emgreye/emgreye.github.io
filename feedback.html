@@ -37,6 +37,11 @@
             <option value="bold">Bold</option>
             <option value="hl">Highlight</option>
         </select>
+        <label class="checker" style="display:none" for="lms">Canvas:</label>
+        <label class="container checker" style="display:none">&nbsp;
+            <input type="checkbox" id="lms">
+            <span class="tick"></span>
+        </label>
         <label class="checker" style="display:none" for="date">Date:</label>
         <label class="container checker" style="display:none">&nbsp;
             <input type="checkbox" id="date">
@@ -76,6 +81,12 @@
     <h1 id="info"></h1>
 
     <div id="resulta">
+    </div>
+
+    <div id="clipboard" style="opacity:0;">
+        <p>
+            <strong>📋 Copied to clipboard.</strong>
+        </p>
     </div>
 
 </body>

@@ -46,17 +46,21 @@ strong{
 .dark strong{
     color: var(--dlight);
 }
-div#result{
+div#result, div#clipboard{
     background-image: linear-gradient(to right, var(--darkish), rgba(0,0,0,0));
     padding-left: 1em;
     padding-top: 0.01em;
     padding-bottom: 0.01em;
 }
-.light div#result{
+.light div#result, .light div#clipboard{
     background-image: linear-gradient(to right, var(--llight), rgba(0,0,0,0));
 }
-.dark div#result{
+.dark div#result, .dark div#clipboard{
     background-image: linear-gradient(to right, var(--ddarkish), rgba(0,0,0,0));
+}
+
+div#clipboard{
+    margin-top: 2em;
 }
 
 li {
@@ -101,6 +105,7 @@ textarea, blockquote{
 textarea{
     margin-top: 5vh;
     height: 24vh;
+    resize: vertical;
 }
 .light textarea, .light blockquote{
     background-color: var(--llight);
